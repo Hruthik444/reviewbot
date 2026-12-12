@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.reviewbot.service.ReviewJobProcessor;
 
 @RestController
 @RequestMapping("/api/webhooks")
@@ -17,14 +18,18 @@ public class WebhookController {
     private final SignatureVerifier signatureVerifier;
     private final ReviewJobRepository reviewJobRepository;
     private final ObjectMapper objectMapper;
+    private final ReviewJobProcessor reviewJobProcessor;
 
     public WebhookController(
             SignatureVerifier signatureVerifier,
             ReviewJobRepository reviewJobRepository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ReviewJobProcessor reviewJobProcessor) {
+
         this.signatureVerifier = signatureVerifier;
         this.reviewJobRepository = reviewJobRepository;
         this.objectMapper = objectMapper;
+        this.reviewJobProcessor = reviewJobProcessor;
     }
 
     @PostMapping("/github")
@@ -105,6 +110,7 @@ public class WebhookController {
             job.setInstallationId(installationId);
 
             reviewJobRepository.saveAndFlush(job);
+            reviewJobProcessor.processAsync(job);
 
             return ResponseEntity.ok("Review job created");
 

@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# GitHub App private key
+keys/
+*.pem
+
+cloudflared-windows-amd64.exe
