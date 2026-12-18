@@ -37,3 +37,17 @@ keys/
 *.pem
 
 cloudflared-windows-amd64.exe
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.jks
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.bak
