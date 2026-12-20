@@ -1,0 +1,3 @@
+ALTER TABLE review_job
+    ADD COLUMN attempts INT NOT NULL DEFAULT 0,
+    ADD COLUMN error TEXT;

@@ -1,6 +1,6 @@
 package com.reviewbot.repository;
 
-import com.reviewbot.domain.ReviewJob;
+import com.reviewbot.entities.ReviewJob;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

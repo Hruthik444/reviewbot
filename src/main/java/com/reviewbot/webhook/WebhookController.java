@@ -3,7 +3,7 @@ package com.reviewbot.webhook;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import com.reviewbot.domain.ReviewJob;
+import com.reviewbot.entities.ReviewJob;
 import com.reviewbot.repository.ReviewJobRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

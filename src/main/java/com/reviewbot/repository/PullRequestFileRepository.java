@@ -1,6 +1,6 @@
 package com.reviewbot.repository;
 
-import com.reviewbot.domain.PullRequestFile;
+import com.reviewbot.entities.PullRequestFile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

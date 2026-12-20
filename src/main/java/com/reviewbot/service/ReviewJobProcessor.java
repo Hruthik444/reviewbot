@@ -1,9 +1,10 @@
 
 package com.reviewbot.service;
 
-import com.reviewbot.domain.ReviewJob;
-import com.reviewbot.domain.PullRequestFile;
+import com.reviewbot.entities.ReviewJob;
+import com.reviewbot.entities.PullRequestFile;
 import com.reviewbot.repository.PullRequestFileRepository;
+import com.reviewbot.repository.ReviewJobRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.scheduling.annotation.Async;
 import org.slf4j.Logger;
@@ -17,6 +18,8 @@ public class ReviewJobProcessor {
     private final GitHubClient gitHubClient;
     private final FileFilter fileFilter;
     private final PullRequestFileRepository pullRequestFileRepository;
+    private final ReviewJobRepository reviewJobRepository;
+    private final com.reviewbot.review.ReviewService reviewService;
 
     private static final Logger log =
             LoggerFactory.getLogger(ReviewJobProcessor.class);
@@ -24,11 +27,15 @@ public class ReviewJobProcessor {
     public ReviewJobProcessor(
             GitHubClient gitHubClient,
             FileFilter fileFilter,
-            PullRequestFileRepository pullRequestFileRepository
+            PullRequestFileRepository pullRequestFileRepository,
+            ReviewJobRepository reviewJobRepository,
+            com.reviewbot.review.ReviewService reviewService
     ) {
         this.gitHubClient = gitHubClient;
         this.fileFilter = fileFilter;
         this.pullRequestFileRepository = pullRequestFileRepository;
+        this.reviewJobRepository = reviewJobRepository;
+        this.reviewService = reviewService;
     }
 
     public List<PrFile> process(ReviewJob job) throws Exception {
@@ -65,6 +72,11 @@ public class ReviewJobProcessor {
     @Async
     public void processAsync(ReviewJob job) {
         try {
+            job.setStatus("PROCESSING");
+            job.setAttempts(job.getAttempts() + 1);
+            job.setError(null);
+            reviewJobRepository.save(job);
+
             List<PrFile> files = process(job);
 
             List<PullRequestFile> entities = files.stream()
@@ -84,6 +96,15 @@ public class ReviewJobProcessor {
 
             pullRequestFileRepository.saveAll(entities);
 
+            // Analyze the fetched PR diffs with the configured API/Ollama LLM.
+            com.reviewbot.review.ReviewResult reviewResult = reviewService.review(files);
+            log.info("AI review completed for job {}: {} finding(s). Summary: {}",
+                    job.getId(), reviewResult.findings().size(), reviewResult.summary());
+
+            job.setStatus("FETCHED");
+            job.setError(null);
+            reviewJobRepository.save(job);
+
             log.info(
                     "Fetched, filtered and saved {} files for review job {}",
                     entities.size(),
@@ -91,6 +112,19 @@ public class ReviewJobProcessor {
             );
 
         } catch (Exception e) {
+            job.setStatus("FAILED");
+            String errorMessage = e.getMessage();
+            if (errorMessage == null || errorMessage.isBlank()) {
+                errorMessage = e.getClass().getSimpleName();
+            }
+            job.setError(errorMessage.length() > 1000
+                    ? errorMessage.substring(0, 1000)
+                    : errorMessage);
+            try {
+                reviewJobRepository.save(job);
+            } catch (Exception saveException) {
+                log.error("Failed to save FAILED status for review job {}", job.getId(), saveException);
+            }
             log.error(
                     "Failed to process review job {}",
                     job.getId(),

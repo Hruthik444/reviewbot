@@ -1,4 +1,4 @@
-package com.reviewbot.domain;
+package com.reviewbot.entities;
 
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
@@ -28,6 +28,12 @@ public class ReviewJob {
 
     @Column(nullable = false, length = 20)
     private String status = "PENDING";
+
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int attempts = 0;
+
+    @Column(columnDefinition = "TEXT")
+    private String error;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -61,6 +67,12 @@ public class ReviewJob {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public int getAttempts() { return attempts; }
+    public void setAttempts(int attempts) { this.attempts = attempts; }
+
+    public String getError() { return error; }
+    public void setError(String error) { this.error = error; }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
 }
