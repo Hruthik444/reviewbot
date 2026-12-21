@@ -1,4 +1,3 @@
-
 package com.reviewbot.service;
 
 import io.jsonwebtoken.Jwts;
@@ -131,8 +130,8 @@ public class GitHubClient {
 
         JsonNode json = new ObjectMapper().readTree(response.body());
 
-        String token = json.get("token").asText();
-        Instant expiresAt = Instant.parse(json.get("expires_at").asText());
+        String token = json.get("token").asString();
+        Instant expiresAt = Instant.parse(json.get("expires_at").asString());
 
         tokenCache.put(
                 installationId,
@@ -194,11 +193,11 @@ public class GitHubClient {
 
                 String patch = patchNode == null
                         ? null
-                        : patchNode.asText();
+                        : patchNode.asString();
 
                 files.add(new PrFile(
-                        file.get("filename").asText(),
-                        file.get("status").asText(),
+                        file.get("filename").asString(),
+                        file.get("status").asString(),
                         file.get("additions").asInt(),
                         file.get("deletions").asInt(),
                         patch
